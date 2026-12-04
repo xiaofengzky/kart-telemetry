@@ -1040,6 +1040,7 @@ function rebuildSession(rec) {
     track: rec.track || (rec.source === 'iracing' ? rec.name : ''),
     points: rec.points, offset: rec.offset || { dLat: 0, dLon: 0 }, tireByLap: rec.tireByLap || null,
     geoDiv: rec.geoDiv || 0, geoScale: rec.geoScale || 1,
+    savedAt: rec.savedAt || 0,        // 入库时间：date 解析不出来时做趋势排序兜底
     /* v36 及更早解析的 .rcz:坐标单位错误(按 1e7 解),必须让用户重新导入 */
     staleRcz: (rec.source === 'rcz' && !rec.geoDiv),
     excluded, analysis: analyze(rec.points, excluded) };
@@ -1979,6 +1980,115 @@ function loadCurId() { try { return localStorage.getItem(CUR_KEY); } catch (e) {
 function curSession() { return SESSIONS.find(s => s.id === curId) || null; }
 function setCurSession(id) { curId = id; saveCurId(id); }
 
+/* ================================================================
+   跨场次进步趋势（v40）
+   现有页面全部只回答「这一场怎么样」，这里补上「我到底在进步吗」。
+   ================================================================ */
+
+/* 从会话的 date 字符串里抽出时间。三种来源格式都不一样，必须都兼容：
+     .vbo  → "2026-12-01 08:30:00"（也可能退化成 "UTC 12345"，无日期）
+     .ibt  → "iRacing 2026/12/1 08:30"
+     .rcz  → "赛道名 2026-12-01 08:30"
+   抽不到就退到入库时间 savedAt，再不行返回 null（趋势图里按「无日期」排最后）。 */
+function parseSessionDate(s) {
+  const str = String((s && s.date) || '');
+  const m = /(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(str);
+  if (m) {
+    const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    if (!isNaN(d.getTime())) return d;
+  }
+  if (s && s.savedAt) { const d = new Date(s.savedAt); if (!isNaN(d.getTime())) return d; }
+  return null;
+}
+/* 短日期标签：趋势图 X 轴用 */
+function shortDate(d) {
+  if (!d) return '—';
+  return (d.getMonth() + 1) + '/' + d.getDate();
+}
+
+/* 把一组同赛道的会话压成按时间排序的趋势点。
+   每场取「该场最快圈」和「该场各分段最好成绩」，而不是平均值 ——
+   趋势要看的是「我最好能跑到多少」，平均会被慢圈和走线失误污染。 */
+function trendSeries(sessions) {
+  const pts = [];
+  for (const s of sessions) {
+    const a = s.analysis;
+    if (!a || a.best_time == null) continue;
+    const d = parseSessionDate(s);
+    const sec = a.sectors || [];
+    pts.push({
+      id: s.id, date: d, ts: d ? d.getTime() : null,
+      label: d ? shortDate(d) : String(s.date || '').slice(0, 10),
+      best: a.best_time,
+      avg: a.core_avg != null ? a.core_avg : null,
+      vmax: a.vmax,
+      laps: a.full.length,
+      s1: sec[0] ? sec[0].best_s : null,
+      s2: sec[1] ? sec[1].best_s : null,
+      s3: sec[2] ? sec[2].best_s : null,
+      name: s.name, src: s.source, dateText: String(s.date || '')
+    });
+  }
+  pts.sort((x, y) => {
+    if (x.ts == null && y.ts == null) return x.best - y.best;
+    if (x.ts == null) return 1;          // 无日期的排最后
+    if (y.ts == null) return -1;
+    return x.ts - y.ts || x.best - y.best;
+  });
+  return pts;
+}
+/* 趋势结论：首场 vs 末场。返回 null 表示场次不够下结论。 */
+function trendSummary(pts) {
+  if (!pts || pts.length < 2) return null;
+  const first = pts[0], last = pts[pts.length - 1];
+  const best = pts.reduce((m, p) => (p.best < m.best ? p : m), pts[0]);
+  return {
+    n: pts.length,
+    first, last, best,
+    delta: Math.round((last.best - first.best) * 100) / 100,   // 负数 = 变快
+    bestDelta: Math.round((last.best - best.best) * 100) / 100 // 距历史最好
+  };
+}
+
+/* ---------- 目标圈速（每条赛道一个，存在 localStorage） ---------- */
+const GOAL_KEY = 'kart.goals';
+function goalsAll() { try { return JSON.parse(localStorage.getItem(GOAL_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function goalGet(key) { const v = goalsAll()[key]; return typeof v === 'number' && isFinite(v) && v > 0 ? v : null; }
+function goalSet(key, sec) {
+  const all = goalsAll();
+  if (sec == null || !isFinite(sec) || sec <= 0) delete all[key]; else all[key] = Math.round(sec * 100) / 100;
+  try { localStorage.setItem(GOAL_KEY, JSON.stringify(all)); } catch (e) { }
+}
+
+/* ---------- 迷你趋势线（赛道卡片右侧，40px 高，无坐标轴） ---------- */
+function drawSparkline(cv, vals, opts = {}) {
+  if (!cv) return;
+  const { W, H, ctx } = fitCanvas(cv, opts.height || 40);
+  ctx.clearRect(0, 0, W, H);
+  const v = (vals || []).filter(x => x != null && isFinite(x));
+  if (v.length < 2) return;
+  let mn = Math.min(...v), mx = Math.max(...v);
+  if (mn === mx) { mn -= 0.05; mx += 0.05; }
+  const padX = 5, padY = 6;
+  const sx = i => padX + i / (v.length - 1) * (W - padX * 2);
+  const sy = x => padY + (x - mn) / (mx - mn) * (H - padY * 2);
+  const col = opts.color || '#3b9eff';
+  const fill = opts.fill || 'rgba(59,158,255,.30)';
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, fill); g.addColorStop(1, fadeColor(fill));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(sx(0), H);
+  for (let i = 0; i < v.length; i++) ctx.lineTo(sx(i), sy(v[i]));
+  ctx.lineTo(sx(v.length - 1), H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.7; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < v.length; i++) { const x = sx(i), y = sy(v[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  /* 末点 = 最近一场，画实心点 */
+  ctx.fillStyle = opts.dot || col;
+  ctx.beginPath(); ctx.arc(sx(v.length - 1), sy(v[v.length - 1]), 2.8, 0, 7); ctx.fill();
+}
+
 /* ---------- 页面导航 ---------- */
 /* 图标统一用 24×24 线性 SVG（stroke=currentColor），不再用彩色 emoji：
    emoji 在不同系统渲染差异大、视觉重量不一，和深色仪表风不搭。 */
@@ -2095,12 +2205,17 @@ function drawTraces(cv, cfg) {
   const i0 = Math.max(0, Math.floor(v.i0)), i1 = Math.min(N, Math.ceil(v.i1));
   const span = Math.max(1e-6, v.i1 - v.i0);
   const sx = i => padL + (i - v.i0) / span * plotW;
-  // Y 量程
+  // Y 量程（跳过 null/NaN：趋势图里某场可能缺某个分段的数据）
   let yMin = Infinity, yMax = -Infinity;
   for (const s of series) {
-    for (let i = i0; i <= i1; i++) { const y = s.data[i]; if (y < yMin) yMin = y; if (y > yMax) yMax = y; }
+    for (let i = i0; i <= i1; i++) {
+      const y = s.data[i];
+      if (y == null || !isFinite(y)) continue;
+      if (y < yMin) yMin = y; if (y > yMax) yMax = y;
+    }
     if (s.forceZero) yMin = Math.min(yMin, 0);   // 需要零线时把 0 纳入量程
   }
+  if (!isFinite(yMin) || !isFinite(yMax)) { yMin = 0; yMax = 1; }
   if (cfg.yMin != null) yMin = cfg.yMin;
   if (cfg.yMax != null) yMax = cfg.yMax;
   if (yMin === yMax) { yMin -= 1; yMax += 1; }
@@ -2148,9 +2263,25 @@ function drawTraces(cv, cfg) {
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(padL, sy(0)); ctx.lineTo(padL + plotW, sy(0)); ctx.stroke();
   }
+  // 水平参考线（趋势图的目标圈速线）
+  for (const hl of (cfg.hlines || [])) {
+    if (hl.y == null || hl.y < yMin || hl.y > yMax) continue;
+    const y = Math.round(sy(hl.y)) + .5;
+    ctx.strokeStyle = hl.color || 'rgba(255,210,63,.85)'; ctx.lineWidth = 1.3;
+    ctx.setLineDash(hl.dash || [6, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.setLineDash([]);
+    if (hl.label) {
+      ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = hl.color || '#ffd23f';
+      ctx.fillText(hl.label, padL + plotW - 6, y - 6);
+    }
+  }
   // 填充 + 折线
   for (const s of series) {
-    if (s.fill) {
+    let hasGap = false;
+    for (let i = i0; i <= i1; i++) { if (s.data[i] == null || !isFinite(s.data[i])) { hasGap = true; break; } }
+    if (s.fill && !hasGap) {
       /* 竖向渐变：顶部用原色，底部淡出 —— 原来的平涂大面积色块把网格和弯角线都压住了 */
       const g = ctx.createLinearGradient(0, padT, 0, padT + plotH);
       g.addColorStop(0, s.fill);
@@ -2163,8 +2294,34 @@ function drawTraces(cv, cfg) {
     ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (s.dash) ctx.setLineDash(s.dash); else ctx.setLineDash([]);
     ctx.beginPath();
-    for (let i = i0; i <= i1; i++) { const x = sx(i), y = sy(s.data[i]); i === i0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    let pen = false;   // 遇到 null 断线，不要连出一条横跨缺口的假线段
+    for (let i = i0; i <= i1; i++) {
+      const yv = s.data[i];
+      if (yv == null || !isFinite(yv)) { pen = false; continue; }
+      const x = sx(i), y = sy(yv);
+      pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      pen = true;
+    }
     ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 数据点标记：趋势图每场一个点，样本少时必须画出来，否则折线看不出"哪一场" */
+  if (cfg.markers) {
+    for (const s of series) {
+      if (s.legend === false) continue;
+      ctx.fillStyle = s.color;
+      for (let i = i0; i <= i1; i++) {
+        if (s.data[i] == null || !isFinite(s.data[i])) continue;
+        ctx.beginPath(); ctx.arc(sx(i), sy(s.data[i]), cfg.markerR || 3, 0, 7); ctx.fill();
+      }
+    }
+  }
+  /* 高亮环（趋势图里标出历史最快那一场） */
+  for (const mk of (cfg.marks || [])) {
+    if (mk.i < i0 || mk.i > i1) continue;
+    const s = series[mk.s || 0];
+    if (!s || s.data[mk.i] == null) continue;
+    ctx.strokeStyle = mk.color || '#ffd23f'; ctx.lineWidth = mk.width || 2;
+    ctx.beginPath(); ctx.arc(sx(mk.i), sy(s.data[mk.i]), mk.r || 6.5, 0, 7); ctx.stroke();
   }
   ctx.restore();
   // 左轴刻度
@@ -2180,15 +2337,24 @@ function drawTraces(cv, cfg) {
     const atx = axisTicks(uMin, uMax, Math.max(2, plotW / 105));
     ctx.textAlign = 'center'; ctx.strokeStyle = 'rgba(255,255,255,.18)';
     ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+    /* xIntTicks：X 轴单位是「场次序号」时必须只画整数刻度。
+       否则 axisTicks 会给出 0.5 / 1.5 这类刻度，取整后标签重复（9/6 9/6 9/6 …）。 */
+    let lastTick = null;
     for (const t of atx.ticks) {
       if (t < uMin - 1e-9 || t > uMax + 1e-9) continue;
-      const f = (t - uMin) / (uMax - uMin || 1);
+      let tt = t;
+      if (cfg.xIntTicks) {
+        tt = Math.round(t);
+        if (tt === lastTick || tt < uMin || tt > uMax) continue;
+        lastTick = tt;
+      }
+      const f = (tt - uMin) / (uMax - uMin || 1);
       const idx = v.i0 + f * (v.i1 - v.i0);
       const x = sx(idx);
       ctx.strokeStyle = 'rgba(255,255,255,.22)';
       ctx.beginPath(); ctx.moveTo(x, padT + plotH); ctx.lineTo(x, padT + plotH + 4); ctx.stroke();
       ctx.fillStyle = '#7f8d9c';
-      ctx.fillText(cfg.xFmt ? cfg.xFmt(t) : String(Math.round(t)), Math.max(padL + 12, Math.min(padL + plotW - 12, x)), H - 9);
+      ctx.fillText(cfg.xFmt ? cfg.xFmt(tt) : String(Math.round(tt)), Math.max(padL + 12, Math.min(padL + plotW - 12, x)), H - 9);
     }
   }
   // 悬停十字线 + 读数
@@ -2197,7 +2363,11 @@ function drawTraces(cv, cfg) {
     const x = sx(i);
     ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke(); ctx.setLineDash([]);
-    for (const s of series) { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(x, sy(s.data[i]), 3.2, 0, 7); ctx.fill(); }
+    for (const s of series) {
+      const yv = s.data[i];
+      if (yv == null || !isFinite(yv)) continue;
+      ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(x, sy(yv), 3.2, 0, 7); ctx.fill();
+    }
     if (cfg.tip) {
       const rows = cfg.tip(i);
       if (rows && rows.length) {
