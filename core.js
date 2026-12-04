@@ -803,6 +803,20 @@ function centroidPlot(s) {
   return { lat: la / s.points.length, lon: lo / s.points.length };
 }
 function esc(s) { return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+/* 把颜色转成同色相的全透明版（用于图表渐变填充的底端）。
+   只认 rgba()/rgb()/#rgb/#rrggbb 四种写法；认不出来就退回全透明黑。 */
+function fadeColor(c) {
+  if (!c) return 'rgba(0,0,0,0)';
+  let m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(c);
+  if (m) return `rgba(${m[1]},${m[2]},${m[3]},0)`;
+  m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map(x => x + x).join('');
+    return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},0)`;
+  }
+  return 'rgba(0,0,0,0)';
+}
 
 /* 按 CSS 实际宽度 + devicePixelRatio 设置画布分辨率，避免被拉伸模糊 */
 function fitCanvas(cv, cssH) {
@@ -1966,23 +1980,60 @@ function curSession() { return SESSIONS.find(s => s.id === curId) || null; }
 function setCurSession(id) { curId = id; saveCurId(id); }
 
 /* ---------- 页面导航 ---------- */
+/* 图标统一用 24×24 线性 SVG（stroke=currentColor），不再用彩色 emoji：
+   emoji 在不同系统渲染差异大、视觉重量不一，和深色仪表风不搭。 */
+const NAV_ICONS = {
+  garage: '<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',
+  summary: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  laps: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.6"/><path d="M9.5 2.5h5"/>',
+  telemetry: '<path d="M3 12h3.5l2.5-7 4 14 2.6-7H21"/>',
+  compare: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
+  ideal: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+  track: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2 1-1.2 1.9"/><path d="M12 17.2h.01"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8.5 20h7"/><path d="M9.5 17h5l.5 3h-6l.5-3Z"/>'
+};
 const PAGES = [
-  { file: 'index.html', name: '车库', icon: '🏠' },
-  { file: 'summary.html', name: '总结', icon: '🎯' },
-  { file: 'laps.html', name: '圈速', icon: '⏱' },
-  { file: 'telemetry.html', name: '遥测通道', icon: '📈' },
-  { file: 'compare.html', name: '多圈对比', icon: '🔀' },
-  { file: 'ideal.html', name: '极限圈速', icon: '⚡' },
-  { file: 'track.html', name: '赛道图', icon: '🛰' },
-  { file: 'help.html', name: '帮助', icon: '📖' }
+  { file: 'index.html', name: '车库', icon: 'garage' },
+  { file: 'summary.html', name: '总结', icon: 'summary' },
+  { file: 'laps.html', name: '圈速', icon: 'laps' },
+  { file: 'telemetry.html', name: '遥测通道', icon: 'telemetry' },
+  { file: 'compare.html', name: '多圈对比', icon: 'compare' },
+  { file: 'ideal.html', name: '极限圈速', icon: 'ideal' },
+  { file: 'track.html', name: '赛道图', icon: 'track' },
+  { file: 'help.html', name: '帮助', icon: 'help', group: 'tool' }
 ];
+function navIcon(key) {
+  return `<span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[key] || ''}</svg></span>`;
+}
 function renderNav(activeFile) {
   const el = document.getElementById('pagenav');
   if (!el) return;
-  el.innerHTML = PAGES.map(p =>
-    `<a class="navitem ${p.file === activeFile ? 'on' : ''}" href="${p.file}"><span class="ni">${p.icon}</span>${p.name}</a>`
-  ).join('');
+  const main = PAGES.filter(p => p.group !== 'tool');
+  const tool = PAGES.filter(p => p.group === 'tool');
+  const item = p => `<a class="navitem ${p.file === activeFile ? 'on' : ''}" href="${p.file}">${navIcon(p.icon)}${p.name}</a>`;
+  el.innerHTML = main.map(item).join('') + (tool.length ? '<span class="navgap"></span>' + tool.map(item).join('') : '');
+  /* 手机上导航横向滚动：把当前页滚进可视区，否则用户看不到自己在哪一页 */
+  const on = el.querySelector('.navitem.on');
+  if (on && el.scrollWidth > el.clientWidth + 4) {
+    try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+  }
 }
+
+/* 页脚：所有页面统一注入（原本页面底部是一大片空白，缺少收尾） */
+function renderFooter() {
+  if (document.querySelector('.pagefoot')) return;
+  const host = document.querySelector('.pagewrap');
+  if (!host) return;
+  const f = document.createElement('footer');
+  f.className = 'pagefoot';
+  f.innerHTML = '<span class="pf-dot"></span><b>KART TELEMETRY</b>'
+    + '<span>数据只存在你自己的浏览器里，不上传任何服务器</span>'
+    + '<span class="grow"></span>'
+    + '<a href="help.html">使用说明</a>';
+  host.insertAdjacentElement('afterend', f);
+}
+
 /* 顶部会话条：切换会话 + 显示来源 */
 function renderSessionBar(onChange) {
   const bar = document.getElementById('sessbar');
@@ -2003,13 +2054,16 @@ function updateSessionMeta() {
   const s = curSession(), m = document.getElementById('sbMeta');
   if (!m) return;
   if (!s) { m.textContent = ''; return; }
+  /* 数值和它的单位包在 nowrap 里 —— 否则手机上会把「124」和「km/h」拆到两行 */
   m.innerHTML = `<i class="src ${s.source === 'iracing' ? 'iracing' : 'vbo'}">${s.source === 'iracing' ? 'iRacing' : (s.source === 'rcz' ? 'RaceChrono' : 'VBOX')}</i>
-    最快 <b>${s.analysis.best_time != null ? fmtTime(s.analysis.best_time, 2) : '-'}</b>
-    · 极速 <b>${s.analysis.vmax.toFixed(0)}</b> km/h · ${esc(s.date)}`;
+    <span class="sbnw">最快 <b>${s.analysis.best_time != null ? fmtTime(s.analysis.best_time, 2) : '-'}</b></span>
+    <span class="sbnw">极速 <b>${s.analysis.vmax.toFixed(0)}</b> km/h</span>
+    <span class="sbnw">${esc(s.date)}</span>`;
 }
 /* 各页面统一的启动流程：恢复数据 → 选中会话 → 渲染导航 */
 async function bootPage(activeFile, onReady) {
   renderNav(activeFile);
+  renderFooter();
   pageRefresh = onReady || null;             // 供 renderSidebar / selectSession 回调
   try { await openDB(); } catch (e) { }
   const recs = await dbLoadAll();
@@ -2028,12 +2082,12 @@ async function bootPage(activeFile, onReady) {
 function drawTraces(cv, cfg) {
   if (!cv) return;
   const series = (cfg.series || []).filter(s => s.data && s.data.length);
-  const padL = cfg.padL || 46, padR = cfg.padR || 14, padT = cfg.padT || 14, padB = cfg.padB || 30;
+  const padL = cfg.padL || 48, padR = cfg.padR || 16, padT = cfg.padT || 16, padB = cfg.padB || 32;
   const { W, H, ctx } = fitCanvas(cv, cfg.height || 300);
   ctx.clearRect(0, 0, W, H);
   const plotW = W - padL - padR, plotH = H - padT - padB;
   if (!series.length) {
-    ctx.fillStyle = '#8b98a5'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#7f8d9c'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(cfg.emptyText || '暂无数据', W / 2, H / 2); return;
   }
   const N = series[0].data.length - 1;
@@ -2062,15 +2116,15 @@ function drawTraces(cv, cfg) {
   }
   // 网格
   const at = axisTicks(yMin, yMax, Math.max(2, plotH / 46));
-  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,.085)'; ctx.lineWidth = 1;
   for (const t of at.ticks) {
     if (t < yMin || t > yMax) continue;
-    const y = sy(t); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    const y = Math.round(sy(t)) + .5; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
   }
   // 弯角竖线
   for (const c of (cfg.corners || [])) {
     const x = sx(c.progress_pct / 100 * N);
-    ctx.strokeStyle = 'rgba(245,166,35,.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = 'rgba(245,166,35,.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke(); ctx.setLineDash([]);
   }
   // F1 风格赛段背景（S1/S2/S3）：cfg.sectors 为 true 时绘制
@@ -2097,12 +2151,16 @@ function drawTraces(cv, cfg) {
   // 填充 + 折线
   for (const s of series) {
     if (s.fill) {
-      ctx.fillStyle = s.fill;
+      /* 竖向渐变：顶部用原色，底部淡出 —— 原来的平涂大面积色块把网格和弯角线都压住了 */
+      const g = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      g.addColorStop(0, s.fill);
+      g.addColorStop(1, fadeColor(s.fill));
+      ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(sx(i0), sy(cfg.zeroLine ? 0 : yMin));
       for (let i = i0; i <= i1; i++) ctx.lineTo(sx(i), sy(s.data[i]));
       ctx.lineTo(sx(i1), sy(cfg.zeroLine ? 0 : yMin)); ctx.closePath(); ctx.fill();
     }
-    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.7; ctx.lineJoin = 'round';
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (s.dash) ctx.setLineDash(s.dash); else ctx.setLineDash([]);
     ctx.beginPath();
     for (let i = i0; i <= i1; i++) { const x = sx(i), y = sy(s.data[i]); i === i0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
@@ -2110,10 +2168,10 @@ function drawTraces(cv, cfg) {
   }
   ctx.restore();
   // 左轴刻度
-  ctx.font = '10px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#8b98a5';
+  ctx.font = '11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#7f8d9c';
   for (const t of at.ticks) {
     if (t < yMin || t > yMax) continue;
-    ctx.fillText(cfg.yFmt ? cfg.yFmt(t) : (Math.abs(t) >= 100 ? t.toFixed(0) : t.toFixed(at.step < 0.1 ? 2 : 1)), padL - 5, sy(t) + 3);
+    ctx.fillText(cfg.yFmt ? cfg.yFmt(t) : (Math.abs(t) >= 100 ? t.toFixed(0) : t.toFixed(at.step < 0.1 ? 2 : 1)), padL - 6, sy(t) + 4);
   }
   // X 轴（按当前单位取标签）
   const xLab = cfg.xLabels || null;
@@ -2129,8 +2187,8 @@ function drawTraces(cv, cfg) {
       const x = sx(idx);
       ctx.strokeStyle = 'rgba(255,255,255,.22)';
       ctx.beginPath(); ctx.moveTo(x, padT + plotH); ctx.lineTo(x, padT + plotH + 4); ctx.stroke();
-      ctx.fillStyle = '#8b98a5';
-      ctx.fillText(cfg.xFmt ? cfg.xFmt(t) : String(Math.round(t)), Math.max(padL + 12, Math.min(padL + plotW - 12, x)), H - 8);
+      ctx.fillStyle = '#7f8d9c';
+      ctx.fillText(cfg.xFmt ? cfg.xFmt(t) : String(Math.round(t)), Math.max(padL + 12, Math.min(padL + plotW - 12, x)), H - 9);
     }
   }
   // 悬停十字线 + 读数
@@ -2143,40 +2201,40 @@ function drawTraces(cv, cfg) {
     if (cfg.tip) {
       const rows = cfg.tip(i);
       if (rows && rows.length) {
-        const bw = cfg.tipW || 150, bh = rows.length * 14 + 8;
+        const bw = cfg.tipW || 158, bh = rows.length * 16 + 10;
         let bx = x + 12; if (bx + bw > padL + plotW) bx = x - 12 - bw; if (bx < padL) bx = padL + 2;
         let by = padT + 6; if (by + bh > padT + plotH) by = padT + plotH - bh - 4;
-        ctx.fillStyle = 'rgba(8,11,16,.94)'; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
-        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 5); else ctx.rect(bx, by, bw, bh);
+        ctx.fillStyle = 'rgba(8,11,16,.95)'; ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6); else ctx.rect(bx, by, bw, bh);
         ctx.fill(); ctx.stroke();
-        ctx.textAlign = 'left'; ctx.font = '10px sans-serif';
+        ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
         rows.forEach((r, k) => {
-          const ty = by + 14 + k * 14;
-          ctx.fillStyle = r[2] || '#8b98a5'; ctx.fillText(r[0], bx + 7, ty);
-          ctx.fillStyle = r[2] ? r[2] : '#e6edf3'; ctx.textAlign = 'right';
-          ctx.fillText(r[1], bx + bw - 7, ty); ctx.textAlign = 'left';
+          const ty = by + 16 + k * 16;
+          ctx.fillStyle = r[2] || '#7f8d9c'; ctx.fillText(r[0], bx + 8, ty);
+          ctx.fillStyle = r[2] ? r[2] : '#e9eff6'; ctx.textAlign = 'right';
+          ctx.fillText(r[1], bx + bw - 8, ty); ctx.textAlign = 'left';
         });
       }
     }
   }
   // 图例（series.legend === false 的序列只画不标注，用于 Delta 的填充带）
   if (cfg.legend !== false && series.length) {
-    ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+    ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
     let lx = padL + 4;
     for (const s of series) {
       if (s.legend === false) continue;
       const txt = s.name || '';
       const w = ctx.measureText(txt).width;
-      ctx.fillStyle = s.color; ctx.fillRect(lx, padT + 3, 8, 3);
-      ctx.fillStyle = '#8b98a5'; ctx.fillText(txt, lx + 12, padT + 8);
-      lx += w + 26;
+      ctx.fillStyle = s.color; ctx.fillRect(lx, padT + 3, 10, 3);
+      ctx.fillStyle = '#7f8d9c'; ctx.fillText(txt, lx + 14, padT + 9);
+      lx += w + 30;
     }
   }
 }
 /* 绑定缩放/平移/悬停。getCfg() 返回绘图表配置，onView 在视窗变化时回调 */
 function bindTraceChart(cv, getCfg, onView) {
   if (!cv) return;
-  const padL = 46, padR = 14;
+  const padL = 48, padR = 16;   /* 必须与 drawTraces 的默认值一致，否则命中位置会偏 2px */
   const plotW = () => Math.max(60, (cv.clientWidth || 660) - padL - padR);
   const N = () => { const c = getCfg(); return c && c.series && c.series[0] ? c.series[0].data.length - 1 : 1000; };
   const frac = cx => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(1, (cx - r.left - padL) / plotW())); };

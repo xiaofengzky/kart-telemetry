@@ -32,7 +32,7 @@
 
     const chBtns = Object.keys(show).filter(ch => ch !== 'ref' && (ir || (ch !== 'gear' && ch !== 'rpm' && ch !== 'steer')))
       .map(ch => `<button class="pbtn ov ${show[ch] ? 'on' : ''}" data-ch="${ch}" style="--c:${CHANNELS[ch].color}">${CHANNELS[ch].name}</button>`).join('')
-      + `<button class="pbtn ov ${show.ref ? 'on' : ''}" data-ch="ref" style="--c:#e3a008" title="每个位置取你所有圈里速度最快那次的值（金色虚线）">✨ 自我基准参考</button>`;
+      + `<button class="pbtn ov ${show.ref ? 'on' : ''}" data-ch="ref" style="--c:#e3a008" title="每个位置取你所有圈里速度最快那次的值（金色虚线）">自我基准参考</button>`;
     const chs = Object.keys(show).filter(ch => ch !== 'ref' && show[ch] && (ir || (ch !== 'gear' && ch !== 'rpm' && ch !== 'steer')));
 
     box.innerHTML = `
@@ -131,7 +131,7 @@
       // 自我基准参考线：每个位置取选中圈里「速度最快」那圈的本通道值（金色虚线）
       if (show.ref) {
         const ref = bestRef(ch);
-        if (ref) series.push({ name: '✨参考', color: '#e3a008', data: ref, width: 1.5, dash: [6, 4] });
+        if (ref) series.push({ name: '参考', color: '#e3a008', data: ref, width: 1.5, dash: [6, 4] });
       }
       const cfg = {
         height: ch === 'speed' ? base + 50 : base,

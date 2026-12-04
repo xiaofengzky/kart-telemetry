@@ -4,31 +4,34 @@
 <meta charset="utf-8" data-page-node-id="w3fbnBiIoqOKcPQeJ4hjcx">
 <meta name="viewport" content="width=device-width,initial-scale=1" data-page-node-id="43XL8knk4jUQirHtla58Z6">
 <title>帮助 · Kart Telemetry</title>
-<link rel="stylesheet" href="style.css?v=38" data-page-node-id="VoBkRD8su2I0xCiLyhlDKg">
+<link rel="stylesheet" href="style.css?v=39" data-page-node-id="VoBkRD8su2I0xCiLyhlDKg">
 <style>
-  .h-hero { background: linear-gradient(160deg, #1a1013 0%, #161b23 60%, #10141b 100%); border: 1px solid var(--line); border-radius: 10px; padding: 22px 20px; margin-bottom: 14px; }
-  .h-hero .t { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
-  .h-hero .t .acc { color: var(--accent); }
-  .h-hero .s { margin-top: 8px; font-weight: 600; }
-  .h-hero .b { color: var(--mut); font-size: 12px; margin-top: 6px; }
+  .h-hero { background: linear-gradient(155deg, #1c0f12 0%, #141a22 55%, #0e1218 100%); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 26px 22px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .h-hero::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .h-hero .t { font-size: 24px; font-weight: 900; letter-spacing: .09em; }
+  .h-hero .t .acc { color: var(--accent); margin-left: 3px; }
+  .h-hero .s { margin-top: 9px; font-weight: 600; font-size: var(--fs-md); color: var(--txt); }
+  .h-hero .b { color: var(--mut); font-size: var(--fs-sm); margin-top: 6px; }
   .h-card { margin-bottom: 14px; }
-  .h-tx { font-size: 13px; line-height: 1.75; margin: 0 0 8px; }
+  .h-tx { font-size: var(--fs); line-height: 1.8; margin: 0 0 8px; color: var(--txt2); }
   .h-tx b, .h-itx b { color: #fff; }
   .h-mut { color: var(--mut); }
-  .h-item { display: flex; margin: 0 0 9px; }
+  .h-item { display: flex; margin: 0 0 10px; }
   .h-dot { width: 18px; flex: none; font-weight: 900; }
-  .h-g { color: var(--green); } .h-b { color: var(--blue); } .h-o { color: var(--amber); }
-  .h-itx { flex: 1; font-size: 13px; line-height: 1.7; margin: 0; }
-  .h-pg { display: flex; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .h-g { color: var(--green); } .h-b { color: var(--data); } .h-o { color: var(--amber); }
+  .h-itx { flex: 1; font-size: var(--fs); line-height: 1.75; margin: 0; color: var(--txt2); }
+  .h-pg { display: flex; padding: 13px 0; border-bottom: 1px solid var(--line); }
   .h-pg:last-child { border-bottom: none; }
-  .h-ic { width: 40px; flex: none; font-size: 24px; text-align: center; margin-right: 12px; }
-  .h-pg b { display: block; margin-bottom: 3px; }
-  .h-pg span { color: var(--mut); font-size: 12.5px; line-height: 1.65; }
-  .h-stp { display: flex; margin-bottom: 11px; }
-  .h-n { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; margin: 2px 12px 0 0; }
-  .h-q { color: var(--amber); font-weight: 700; margin: 0 0 3px; }
-  .h-a { color: var(--mut); font-size: 12.5px; line-height: 1.65; margin: 0 0 12px; }
-  .h-foot { text-align: center; color: var(--mut); font-size: 11px; opacity: .8; margin: 10px 0 20px; }
+  .h-ic { width: 44px; flex: none; margin-right: 12px; display: flex; justify-content: center; padding-top: 2px; color: var(--accent); }
+  .h-ic .ni { width: 22px; height: 22px; display: inline-flex; }
+  .h-ic svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .h-pg b { display: block; margin-bottom: 4px; font-size: var(--fs-md); }
+  .h-pg span { color: var(--mut); font-size: var(--fs-sm); line-height: 1.7; display: block; }
+  .h-stp { display: flex; margin-bottom: 13px; }
+  .h-n { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: var(--fs-sm); display: flex; align-items: center; justify-content: center; margin: 1px 13px 0 0; box-shadow: 0 4px 12px -4px rgba(225,6,0,.8); }
+  .h-q { color: var(--amber); font-weight: 700; margin: 0 0 4px; font-size: var(--fs); }
+  .h-a { color: var(--mut); font-size: var(--fs-sm); line-height: 1.75; margin: 0 0 14px; }
+  @media(max-width:820px){ .h-hero{padding:20px 18px} .h-hero .t{font-size:20px} .h-ic{width:36px} .h-ic .ni,.h-ic svg{width:19px;height:19px} }
 </style>
 </head>
 <body class="mpage" data-page-node-id="aPvRxVgiNKiswHAsUUAg8Z">
@@ -46,31 +49,31 @@
   </div>
 
   <div class="card h-card" data-page-node-id="9QyQcBEu1VoVcNp8Pp5970">
-    <h3 data-page-node-id="EncAbZdjMF99H22o2Qgfqi">📖 这是什么</h3>
+    <h3 data-page-node-id="EncAbZdjMF99H22o2Qgfqi">这是什么</h3>
     <p class="h-tx" data-page-node-id="gQiZw1oviPLhDGQJxU1n5G">把你的卡丁车 VBOX 记录仪(<b data-page-node-id="QjPAb47Tuld1y7TLyCXDim">.vbo</b>)或 iRacing 模拟赛车遥测(<b data-page-node-id="txOlDERV2KBvw2jCef9hGa">.ibt</b>)导入后,自动<b data-page-node-id="rGhJKqM3xNkncJFWRlZej1">分圈、算圈速、诊断每一圈</b>,并指出每段还能快多少、该向哪一圈学习。</p>
   </div>
 
   <div class="card h-card" data-page-node-id="R5fE9jeLxVWnXczR7F6mBA">
-    <h3 data-page-node-id="t7zQHESy9XbzdEXmRo7J8Y">🔒 数据与隐私</h3>
+    <h3 data-page-node-id="t7zQHESy9XbzdEXmRo7J8Y">数据与隐私</h3>
     <div class="h-item" data-page-node-id="6tEuKcxNTEPHwYuNtkfIgW"><span class="h-dot h-g" data-page-node-id="7oFzBhPijff7sjvF2PyAmI">•</span><p class="h-itx" data-page-node-id="rFs74Hf0fZkD0hsRgH2H7c">数据只存在本地:网页版存浏览器数据库,小程序存手机文件,<b data-page-node-id="6PjFoYrcgdyzmo3L3bz4qI">不会上传任何服务器</b>。</p></div>
     <div class="h-item" data-page-node-id="KPzgVHjp2CPHtTT926TM5y"><span class="h-dot h-b" data-page-node-id="MtyBDrcqH9ZX3UeXFwDbxq">•</span><p class="h-itx" data-page-node-id="DzQsJcrheg5q7jKGbqwHOX">只有你主动点「🏁 上榜」时,才会上传该场数据的<b data-page-node-id="BbMX8A2gCYLYydM5PSgjYb">圈速摘要</b>(圈时/分段/极速),不含 GPS 轨迹。</p></div>
     <div class="h-item" data-page-node-id="cTFH8q3n5U2deraRv55Za6"><span class="h-dot h-o" data-page-node-id="YfKWgb3mmGPCnPkhW0wag6">•</span><p class="h-itx" data-page-node-id="D5SUX7juyos2TdM5Y5txQi">上榜昵称是系统生成的匿名「车手#xxxx」,榜单页可随时<b data-page-node-id="nDNQNjqb98wrdTZwpPM5oI">删除自己的成绩</b>。</p></div>
   </div>
 
   <div class="card h-card" data-page-node-id="jt3Kzo0CSQS4jSlVlHFGUh">
-    <h3 data-page-node-id="6IDOKEAk2zfJvelaAV1ujr">🧭 各界面功能</h3>
-    <div class="h-pg" data-page-node-id="0CvV0seeCarZWRdS8s6F39"><div class="h-ic" data-page-node-id="T5MLvrWfWn9TbGu5Cjwre1">🏠</div><div data-page-node-id="7RYenf1wajqvh1TR7yM3jD"><b data-page-node-id="UPQfloxH4ivpT87WASJT7U">车库 · 首页</b><span data-page-node-id="QBzo4R0UgjWapCQ7v9e6hF">导入 .vbo / .ibt / .rcz;所有场次按赛道自动分组;每场可进 圈速/遥测/对比/极限圈速/赛道图,可改名、删除、上榜。</span></div></div>
-    <div class="h-pg" data-page-node-id="8YxY6iqSW1mCHPTf0sF3mY"><div class="h-ic" data-page-node-id="EZWdpmUfAvx1tU79fnLJjC">🎯</div><div data-page-node-id="W93k4bTgVHEVNLcPDRRWR6"><b data-page-node-id="Evf2NdwAA8z5IHI5h8avz8">总结</b><span data-page-node-id="UtgFNlHI2brIvIGhTNoIJV">一场“教练报告”:圈速稳定性、S1-S3 分段表现、TOP3 提升点、可捡时间在哪一段、训练清单。</span></div></div>
-    <div class="h-pg" data-page-node-id="tJCmKACey8VzfYPWyIKFeS"><div class="h-ic" data-page-node-id="YmiFQXBUU8ihIa6XAB18Z1">⏱</div><div data-page-node-id="iU2xf4qCOsGBHRb2wRkejU"><b data-page-node-id="VJBx3n1nsK1kTfL5jfHJ0L">圈速</b><span data-page-node-id="K8WHeahhFePOcUfmIw31A2">逐圈时间与一致性,标出波动区和刹车点漂移的圈;可排除可疑圈后重新分析。</span></div></div>
-    <div class="h-pg" data-page-node-id="g9WEjVMXHWUF8LWkfUr8tI"><div class="h-ic" data-page-node-id="ToPTTtIpTpl90EZ13UvUkP">📈</div><div data-page-node-id="kCltGJnGldd5dk8riTa7z0"><b data-page-node-id="aR3t7jKHO0kV5XJd6BanTw">遥测通道</b><span data-page-node-id="zXKX3Qr2j6krwhp4Q1jKnw">速度/油门/刹车/转向/档位/转速/横向G/纵向G 逐通道曲线,可多圈叠加;iRacing 另有轮胎/ABS 面板。</span></div></div>
-    <div class="h-pg" data-page-node-id="iFEQ1SSDw5bhEjMYOJftze"><div class="h-ic" data-page-node-id="GtKfNvHTHkXB6N9RJGGToA">🔀</div><div data-page-node-id="pjIQx6c2zzzBEnHwazzipV"><b data-page-node-id="F4a3jNKHivkneoLEciznrU">多圈对比</b><span data-page-node-id="3s9g1CQdwhhhwkl3TyPr7n">任意两圈(可跨场次)全程逐点比较,累积时间 Delta 看清在哪赢/输;支持“理论最快圈”对照。</span></div></div>
-    <div class="h-pg" data-page-node-id="8677todIEvWSRCvusO60K7"><div class="h-ic" data-page-node-id="H1FpYKtKNQ7QgSdgqsZCHu">⚡</div><div data-page-node-id="jqkKFVV9tMbC3v3tZnyghL"><b data-page-node-id="c6BrC1E3aZ8712tGPpI4kf">极限圈速</b><span data-page-node-id="jkcNGVCVNbI7u5IHr1fND0">赛道切多段、每段取所有圈里最快的一次,拼出“理论最快圈”;指出每段还能捡多少、该学哪一圈。</span></div></div>
-    <div class="h-pg" data-page-node-id="HvlPLRUICseaAB9arKPvAG"><div class="h-ic" data-page-node-id="7Qy0hTabyLevyBgwkKeAdg">🛰</div><div data-page-node-id="x7IvdC1pBXYU7jDblScCDa"><b data-page-node-id="WPFMVYZ6UGaj1qiejwpiuu">赛道图</b><span data-page-node-id="XqM1ELHNvBmUomUoHTffzq">真实卫星地图叠加速度着色走线、多圈走线、弯角标注(瓦片需联网加载);无名赛道按轨迹形状自动归类为 场地 A/B/…。</span></div></div>
-    <div class="h-pg" data-page-node-id="ZKg5LqkaJVHlZNBrDylI72"><div class="h-ic" data-page-node-id="cdHWdPP4ApVBpI65A2u47b">🏆</div><div data-page-node-id="zCN9FGojugn7GQYhZstYq8"><b data-page-node-id="swqZZ1vvo7HLSUgSya2PTF">赛道榜</b><span data-page-node-id="POqq7ITwYXyin1dpAj1OGp">云端同赛道排行榜(小程序端,网页版暂未接入):真车与 iRacing 分榜;最快单圈 Top50 + 你的名次。先在车库点「🏁 上榜」上传摘要。</span></div></div>
+    <h3 data-page-node-id="6IDOKEAk2zfJvelaAV1ujr">各界面功能</h3>
+    <div class="h-pg" data-page-node-id="0CvV0seeCarZWRdS8s6F39"><div class="h-ic" data-page-node-id="T5MLvrWfWn9TbGu5Cjwre1" data-ic="garage"></div><div data-page-node-id="7RYenf1wajqvh1TR7yM3jD"><b data-page-node-id="UPQfloxH4ivpT87WASJT7U">车库 · 首页</b><span data-page-node-id="QBzo4R0UgjWapCQ7v9e6hF">导入 .vbo / .ibt / .rcz;所有场次按赛道自动分组;每场可进 圈速/遥测/对比/极限圈速/赛道图,可改名、删除、上榜。</span></div></div>
+    <div class="h-pg" data-page-node-id="8YxY6iqSW1mCHPTf0sF3mY"><div class="h-ic" data-page-node-id="EZWdpmUfAvx1tU79fnLJjC" data-ic="summary"></div><div data-page-node-id="W93k4bTgVHEVNLcPDRRWR6"><b data-page-node-id="Evf2NdwAA8z5IHI5h8avz8">总结</b><span data-page-node-id="UtgFNlHI2brIvIGhTNoIJV">一场“教练报告”:圈速稳定性、S1-S3 分段表现、TOP3 提升点、可捡时间在哪一段、训练清单。</span></div></div>
+    <div class="h-pg" data-page-node-id="tJCmKACey8VzfYPWyIKFeS"><div class="h-ic" data-page-node-id="YmiFQXBUU8ihIa6XAB18Z1" data-ic="laps"></div><div data-page-node-id="iU2xf4qCOsGBHRb2wRkejU"><b data-page-node-id="VJBx3n1nsK1kTfL5jfHJ0L">圈速</b><span data-page-node-id="K8WHeahhFePOcUfmIw31A2">逐圈时间与一致性,标出波动区和刹车点漂移的圈;可排除可疑圈后重新分析。</span></div></div>
+    <div class="h-pg" data-page-node-id="g9WEjVMXHWUF8LWkfUr8tI"><div class="h-ic" data-page-node-id="ToPTTtIpTpl90EZ13UvUkP" data-ic="telemetry"></div><div data-page-node-id="kCltGJnGldd5dk8riTa7z0"><b data-page-node-id="aR3t7jKHO0kV5XJd6BanTw">遥测通道</b><span data-page-node-id="zXKX3Qr2j6krwhp4Q1jKnw">速度/油门/刹车/转向/档位/转速/横向G/纵向G 逐通道曲线,可多圈叠加;iRacing 另有轮胎/ABS 面板。</span></div></div>
+    <div class="h-pg" data-page-node-id="iFEQ1SSDw5bhEjMYOJftze"><div class="h-ic" data-page-node-id="GtKfNvHTHkXB6N9RJGGToA" data-ic="compare"></div><div data-page-node-id="pjIQx6c2zzzBEnHwazzipV"><b data-page-node-id="F4a3jNKHivkneoLEciznrU">多圈对比</b><span data-page-node-id="3s9g1CQdwhhhwkl3TyPr7n">任意两圈(可跨场次)全程逐点比较,累积时间 Delta 看清在哪赢/输;支持“理论最快圈”对照。</span></div></div>
+    <div class="h-pg" data-page-node-id="8677todIEvWSRCvusO60K7"><div class="h-ic" data-page-node-id="H1FpYKtKNQ7QgSdgqsZCHu" data-ic="ideal"></div><div data-page-node-id="jqkKFVV9tMbC3v3tZnyghL"><b data-page-node-id="c6BrC1E3aZ8712tGPpI4kf">极限圈速</b><span data-page-node-id="jkcNGVCVNbI7u5IHr1fND0">赛道切多段、每段取所有圈里最快的一次,拼出“理论最快圈”;指出每段还能捡多少、该学哪一圈。</span></div></div>
+    <div class="h-pg" data-page-node-id="HvlPLRUICseaAB9arKPvAG"><div class="h-ic" data-page-node-id="7Qy0hTabyLevyBgwkKeAdg" data-ic="track"></div><div data-page-node-id="x7IvdC1pBXYU7jDblScCDa"><b data-page-node-id="WPFMVYZ6UGaj1qiejwpiuu">赛道图</b><span data-page-node-id="XqM1ELHNvBmUomUoHTffzq">真实卫星地图叠加速度着色走线、多圈走线、弯角标注(瓦片需联网加载);无名赛道按轨迹形状自动归类为 场地 A/B/…。</span></div></div>
+    <div class="h-pg" data-page-node-id="ZKg5LqkaJVHlZNBrDylI72"><div class="h-ic" data-page-node-id="cdHWdPP4ApVBpI65A2u47b" data-ic="trophy"></div><div data-page-node-id="zCN9FGojugn7GQYhZstYq8"><b data-page-node-id="swqZZ1vvo7HLSUgSya2PTF">赛道榜</b><span data-page-node-id="POqq7ITwYXyin1dpAj1OGp">云端同赛道排行榜(小程序端,网页版暂未接入):真车与 iRacing 分榜;最快单圈 Top50 + 你的名次。先在车库点「🏁 上榜」上传摘要。</span></div></div>
   </div>
 
   <div class="card h-card" data-page-node-id="AKqC8aD2XFyh6WkrndjtOe">
-    <h3 data-page-node-id="gbhZaFWMCVF80q8gmd2MXH">🚀 快速上手</h3>
+    <h3 data-page-node-id="gbhZaFWMCVF80q8gmd2MXH">快速上手</h3>
     <div class="h-stp" data-page-node-id="ZERGTbkJTDjDCGLm1gnOHM"><div class="h-n" data-page-node-id="7etQhzb8pOK2v65rWKU3uO">1</div><p class="h-itx" data-page-node-id="jNKBGWdwpURcsHgGmU8PSz"><b data-page-node-id="XZaL73lZNjlWPUwoeA0I7q">导入</b>:把 .vbo / .ibt / .rcz 文件发到微信任意聊天(如「文件传输助手」)→ 小程序车库点「+ 导入文件」;网页版直接拖进页面或点右上角「+ 上传」。</p></div>
     <div class="h-stp" data-page-node-id="FdBtgpfnNGHGBGzwVMAKmK"><div class="h-n" data-page-node-id="oBc3Ts02iEDQcj4QzspAjD">2</div><p class="h-itx" data-page-node-id="FGcs5G60TK5Cx5pvKBizcN"><b data-page-node-id="DncFufbkteWo9LlnqDdqoq">看数据</b>:点一场数据 →「圈速」看每圈表现,「总结」看教练诊断,「极限圈速」看理论上限。</p></div>
     <div class="h-stp" data-page-node-id="KGcecuuJiNqoqshjTxqouC"><div class="h-n" data-page-node-id="MSKfnKw2SJ5HNPzSpb0IOP">3</div><p class="h-itx" data-page-node-id="DDL8jwxBqDHymbdfwDo36z"><b data-page-node-id="yWpjQFcf7XN3gg3zpRJ5AD">上榜(可选)</b>:车库点「🏁 上榜」→ 顶部「🏆 赛道榜」看同赛道排名。</p></div>
@@ -78,7 +81,7 @@
   </div>
 
   <div class="card h-card" data-page-node-id="A5qnB1L26gloAhrtycZO4q">
-    <h3 data-h="faq">❓ 常见问题</h3>
+    <h3 data-h="faq">常见问题</h3>
     <p class="h-q">怎么把成绩加入赛道榜?为什么有的「上榜」按钮是灰的?</p>
     <p class="h-a">在车库找到那场数据,点「🏁 上榜」,只会把圈速摘要传上去。按钮是灰的,说明这场没有可用的 GPS 轨迹(比如 iRacing 数据缺坐标),无法判断是哪个赛道,所以不能上榜。</p>
     <p class="h-q">导入后圈数和我实际跑的对不上,或某圈被标了「无效」?</p>
@@ -91,12 +94,10 @@
     <p class="h-a">正常。「极限圈速」把整场每一段的最快成绩拼成一条理想圈,几乎不可能有真实单圈能追上,这正是你要努力接近的方向。</p>
     <p class="h-q">榜单上的名字可以改吗?</p>
     <p class="h-a">可以(小程序端)。在「赛道榜」页的“我的最好”卡片上点「🎲 换个名字」,系统会从预设昵称里随机给你一个新名字(如 闪电#4821),确认后所有榜单立刻生效。出于内容安全考虑,暂不支持自己输入文字。</p>
-  </div>
-
-  <div class="h-foot" data-page-node-id="QnhfhbeAElAjXqQnQHLTWl">Kart Telemetry · 数据只属于你自己</div>
+</div>
 </div>
 
-<script src="core.js?v=38"></script>
-<script src="help.js?v=38"></script>
+<script src="core.js?v=39"></script>
+<script src="help.js?v=39"></script>
 </body>
 </html>
